@@ -1,0 +1,26 @@
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .table {
+        font-size: 12px;
+    }
+    
+    .auth-box {
+        margin: 20px;
+        padding: 20px;
+    }
+    
+    .landing-page h1 {
+        font-size: 32px;
+    }
+}

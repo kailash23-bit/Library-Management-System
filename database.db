@@ -1,0 +1,65 @@
+CREATE DATABASE IF NOT EXISTS leave_management;
+USE leave_management;
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    role ENUM('admin', 'manager', 'employee') NOT NULL,
+    department VARCHAR(50),
+    position VARCHAR(100),
+    phone VARCHAR(20),
+    address TEXT,
+    profile_image VARCHAR(255),
+    status ENUM('active', 'inactive') DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE leave_types (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    description TEXT,
+    max_days INT DEFAULT 30,
+    is_paid BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE leave_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    leave_type_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    total_days INT NOT NULL,
+    reason TEXT NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    manager_notes TEXT,
+    applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    reviewed_at TIMESTAMP NULL,
+    reviewed_by INT,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (leave_type_id) REFERENCES leave_types(id),
+    FOREIGN KEY (reviewed_by) REFERENCES users(id)
+);
+
+CREATE TABLE leave_balance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    leave_type_id INT NOT NULL,
+    total_days DECIMAL(5,2) DEFAULT 30.00,
+    used_days DECIMAL(5,2) DEFAULT 0.00,
+    remaining_days DECIMAL(5,2) DEFAULT 30.00,
+    year INT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (leave_type_id) REFERENCES leave_types(id),
+    UNIQUE KEY (user_id, leave_type_id, year)
+);
+
+INSERT INTO leave_types (name, description, max_days) VALUES
+('Annual Leave', 'Annual paid leave', 30),
+('Sick Leave', 'Sick leave', 15),
+('Casual Leave', 'Casual leave', 10);
+
+INSERT INTO users (username, email, password, full_name, role, department, position) VALUES
+('admin', 'admin@company.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Admin', 'admin', 'IT', 'Administrator');
